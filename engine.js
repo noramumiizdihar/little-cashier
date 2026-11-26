@@ -1,0 +1,2 @@
+const den=[5,10,20,50,100,500,1000,2000,5000,10000],products=[["Susu",310],["Roti",250],["Telur",650],["Beras",1250],["Biskut",180],["Jus",230],["Epal",120],["Mi segera",190],["Keju",450],["Yogurt",280]];
+function order(level,d){let n=d===0?1+level%3:d===1?2+level%4:3+level%8;let total=0;for(let i=0;i<n;i++){let p=products[(level*7+i*3)%products.length][1];total+=d===0?Math.ceil(p/100)*100:p;}let paid=den.find(x=>x>=total)||Math.ceil(total/10000)*10000;return {total,paid}}
