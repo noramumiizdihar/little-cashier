@@ -1,6 +1,28 @@
-<!doctype html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little Cashier</title><style>*{box-sizing:border-box}body{margin:0;background:#fff1dc;color:#513b38;font: bold 16px system-ui}header{background:#f6b9ce;padding:10px;display:flex;gap:12px;align-items:center}main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}section{background:#fffaf0;border:2px solid #e6bba1;border-radius:18px;padding:12px}button,select{font:inherit;color:inherit;border:1px solid #caa18d;border-radius:10px;padding:9px;background:#fff;touch-action:manipulation}button:active{background:#cde9bf}.money{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.note{background:#b8d9c3}.coin{background:#e8d49e}#items{display:flex;flex-wrap:wrap;gap:5px}#items button{background:#fce2c8}#items button:disabled{opacity:.45}p{margin:8px 0}#rotate{display:none}@media(orientation:portrait){#rotate{display:grid;place-items:center;position:fixed;inset:0;background:#fff1dc;z-index:5;text-align:center}}@media(max-height:420px){main{padding:5px;gap:5px}section{padding:7px}header{padding:5px}button{padding:5px}p{margin:4px 0}}</style><header>Little Cashier <select id="difficulty"><option value="0">Easy</option><option value="1">Medium</option><option value="2">Hard</option><option value="3">Free Play</option></select><span id="level"></span><button id="reset">Mula semula</button></header><main><section><h3>Scan barang pelanggan</h3><div id="items"></div><p>Jumlah scan: <strong id="total"></strong></p><p>Bayaran pelanggan: <strong id="paid">—</strong></p><button id="pay" disabled>Terima bayaran</button><p id="hint"></p></section><section><h3>Laci duit</h3><div class="money" id="money"></div><p>Baki dipilih: <strong id="selected"></strong></p><button id="undo">Undo</button> <button id="clear">Reset baki</button> <button id="submit">Serah baki</button><p id="message" role="status"></p><button id="next" hidden>Pelanggan seterusnya</button></section></main><div id="rotate">Pusing telefon ke posisi melintang untuk bermain.</div><script src="engine.js"></script><script>
-const $=id=>document.getElementById(id),fmt=v=>'RM'+(v/100).toFixed(2);let l=1,d=0,scanned=0,chosen=[],received=false,finished=false,transaction;
-function start(){d=Number($('difficulty').value);transaction=order(l,d===3?0:d);scanned=0;chosen=[];received=false;finished=false;$('level').textContent='Level '+l;$('items').replaceChildren();let n=d===0||d===3?1+l%3:d===1?2+l%4:3+l%8;for(let i=0;i<n;i++){let [name,p]=products[(l*7+i*3)%products.length];if(d===0||d===3)p=Math.ceil(p/100)*100;let b=document.createElement('button');b.textContent=name+' '+fmt(p);b.onclick=()=>{b.disabled=true;scanned+=p;$('total').textContent=fmt(scanned);$('pay').disabled=scanned!==transaction.total};$('items').append(b)}$('total').textContent=fmt(0);$('paid').textContent='—';$('pay').disabled=true;$('hint').textContent='Tekan setiap barang untuk scan.';$('message').textContent='';$('next').hidden=true;render()}
-function render(){$('selected').textContent=fmt(chosen.reduce((a,b)=>a+b,0));$('submit').disabled=!received||finished;$('undo').disabled=!received||finished;$('clear').disabled=!received||finished;for(let b of $('money').children)b.disabled=!received||finished}
-for(let v of den){let b=document.createElement('button');b.className=v<100?'coin':'note';b.textContent=v<100?v+' sen':fmt(v);b.onclick=()=>{chosen.push(v);render()};$('money').append(b)}
-$('pay').onclick=()=>{received=true;$('pay').disabled=true;$('paid').textContent=fmt(transaction.paid);$('hint').textContent=d===0||d===3?'Pulangkan '+fmt(transaction.paid-transaction.total):'Kira baki pelanggan.';render()};$('undo').onclick=()=>{chosen.pop();render()};$('clear').onclick=()=>{chosen=[];render()};$('submit').onclick=()=>{let diff=chosen.reduce((a,b)=>a+b,0)-(transaction.paid-transaction.total);$('message').textContent=diff===0?'Bagus! Baki betul.':diff>0?'Baki terlebih. Cuba lagi.':'Baki belum cukup. Cuba lagi.';if(diff===0){finished=true;$('next').hidden=false;render()}};$('next').onclick=()=>{l=d===3?l+1:l%1000+1;start()};$('difficulty').onchange=()=>{l=1;start()};$('reset').onclick=start;start();</script></html>
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8e6c8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Run a little Malaysian grocery checkout, scan illustrated groceries and practise giving change in ringgit and sen.">
+<title>Little Cashier – Kedai Si Cilik</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="./assets/market.webp" as="image">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="game" aria-busy="true"></div>
+<div id="rotate">
+  <svg aria-hidden="true"><use href="./assets/art.svg#phone"/></svg>
+  <strong id="rotate-title">Pusing telefon</strong>
+  <span id="rotate-copy">Main secara melintang.</span>
+</div>
+<div id="announcer" class="sr-only" aria-live="polite"></div>
+<noscript>Little Cashier requires JavaScript.</noscript>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
